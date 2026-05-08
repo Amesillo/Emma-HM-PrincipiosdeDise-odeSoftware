@@ -1,0 +1,105 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+
+\usepackage[top=2.5cm,bottom=2.5cm,left=2.8cm,right=2.8cm]{geometry}
+\usepackage[dvipsnames,svgnames,x11names]{xcolor}
+
+% Definición de colores estilo T1 (Rojo/Negro) y Android
+\definecolor{t1red}{HTML}{E3002B}
+\definecolor{androidgreen}{HTML}{3DDC84}
+\definecolor{darkbg}{HTML}{0A0A0A}
+\definecolor{surface}{HTML}{1E1E1E}
+\definecolor{codebg}{HTML}{F0F8F4}
+\definecolor{commentgreen}{HTML}{2E7D32}
+\definecolor{keywordblue}{HTML}{1565C0}
+\definecolor{stringorange}{HTML}{E65100}
+
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric,arrows.meta,positioning,calc,fit,backgrounds}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins,breakable}
+
+\usepackage{listings}
+\lstdefinestyle{javaStyle}{
+  backgroundcolor=\color{codebg},
+  commentstyle=\color{commentgreen}\itshape,
+  keywordstyle=\color{keywordblue}\bfseries,
+  stringstyle=\color{stringorange},
+  basicstyle=\ttfamily\small,
+  breaklines=true,
+  captionpos=b,
+  showstringspaces=false
+}
+
+\begin{document}
+
+% PÁGINA 1: PORTADA
+\begin{titlepage}
+    \centering
+    \vspace*{1cm}
+    {\Huge\bfseries Universidad Veracruzana \par}
+    \vspace{0.5cm}
+    {\Large Facultad de Ingeniería Estadística e Informática \par}
+    \vspace{2.5cm}
+    {\color{t1red}\rule{\linewidth}{3pt} \par}
+    \vspace{0.6cm}
+    {\huge\bfseries Desarrollo de Aplicación Móvil: \\ T1 Esports Feed \par}
+    \vspace{0.6cm}
+    {\color{t1red}\rule{\linewidth}{3pt} \par}
+    \vfill
+    {\large\bfseries Alumna: \par}
+    {\Large Emma Hernández Mendoza \par}
+    \vspace{1cm}
+    {\large\bfseries Catedrático: \par}
+    {\Large Adolfo Centeno \par}
+    \vfill
+    {\large Mayo de 2026 \par}
+\end{titlepage}
+
+% PÁGINA 2: ARQUITECTURA Y PATRÓN FACADE
+\section{Arquitectura y Patrón Facade}
+El proyecto utiliza una arquitectura de microservicios simplificada. El núcleo de la lógica reside en el patrón \textbf{Facade}, que actúa como punto de entrada único para las operaciones de la red social.
+
+\begin{center}
+\begin{tikzpicture}[node distance=1.8cm, font=\small\sffamily]
+    \node [draw, fill=t1red!10, minimum width=3cm] (controller) {T1PostController};
+    \node [draw, fill=androidgreen!20, below=of controller, minimum width=4cm] (facade) {\textbf{T1FeedFacade}};
+    \node [draw, below left=of facade] (repo1) {PostRepository};
+    \node [draw, below right=of facade] (repo2) {ReaccionRepo};
+    
+    \draw [->, thick] (controller) -- (facade);
+    \draw [->] (facade) -- (repo1);
+    \draw [->] (facade) -- (repo2);
+\end{tikzpicture}
+\end{center}
+
+La clase \texttt{T1FeedFacade} coordina la recuperación de publicaciones junto con sus reacciones y comentarios, evitando que el controlador tenga dependencias múltiples.
+
+% PÁGINA 3: IMPLEMENTACIÓN Y DESPLIEGUE
+\section{Implementación del Backend}
+Se utilizó \textbf{Spring Boot} con Spring Data JPA para la persistencia en una base de datos PostgreSQL hospedada en \textbf{Aiven}. El despliegue se realizó mediante \textbf{Docker} en la plataforma \textbf{Render}.
+
+\begin{tcolorbox}[title=Ejemplo de Servicio (Facade), colframe=t1red]
+\begin{lstlisting}[language=Java, style=javaStyle]
+@Service
+public class T1FeedFacade {
+    public List<T1Post> getFeedConReacciones(Long userId) {
+        // Logica para unir posts con reacciones del usuario
+        return postRepository.findAll();
+    }
+}
+\end{lstlisting}
+\end{tcolorbox}
+
+\section{Frontend y APK}
+La interfaz fue desarrollada en \textbf{Flutter}, utilizando un diseño de "Dark Mode" con acentos en rojo T1. Se generó una \textbf{APK (app-release.apk)} optimizada para dispositivos Android que consume la API REST de forma asíncrona.
+
+% PÁGINA 4: CONCLUSIÓN
+\section{Conclusión}
+La implementación exitosa del patrón Facade y MVC garantiza que la aplicación sea escalable. El uso de tecnologías en la nube (Render y Aiven) asegura que la APK distribuida sea funcional en cualquier entorno con acceso a internet, cumpliendo con los objetivos académicos de la experiencia educativa de Ingeniería de Software.
+
+\end{document}
