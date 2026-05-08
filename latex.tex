@@ -1,0 +1,111 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage[top=2.5cm,bottom=2.5cm,left=2.8cm,right=2.8cm]{geometry}
+\usepackage[dvipsnames,svgnames,x11names]{xcolor}
+
+\definecolor{t1red}{HTML}{E3002B}
+\definecolor{uvblue}{HTML}{004B8D}
+\definecolor{codebg}{HTML}{F4F4F4}
+
+\usepackage{graphicx}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric,arrows.meta,positioning,calc,fit,backgrounds}
+\usepackage{tcolorbox}
+\usepackage{listings}
+\usepackage{enumitem}
+
+\lstset{
+    backgroundcolor=\color{codebg},
+    basicstyle=\ttfamily\footnotesize,
+    breaklines=true,
+    keywordstyle=\color{blue},
+    commentstyle=\color{OliveGreen},
+    stringstyle=\color{OrangeRed},
+    frame=single,
+    rulecolor=\color{gray!30}
+}
+
+\begin{document}
+
+\begin{titlepage}
+    \centering
+    {\Large \textbf{UNIVERSIDAD VERACRUZANA} \par}
+    \vspace{0.3cm}
+    {\large Facultad de Negocios y Tecnologías \par}
+    \vspace{2cm}
+    \includegraphics[width=3cm]{example-image-a} % Coloca aquí tu logo UV
+    \vspace{1.5cm}
+    
+    {\Large \textbf{EXPERIENCIA EDUCATIVA:}} \\
+    {\large Ingeniería de Software\par}
+    \vspace{1cm}
+    
+    {\huge \textbf{REPORTE TÉCNICO:}} \\
+    {\Large \textcolor{t1red}{Implementación de T1 Esports Feed App} \par}
+    \vspace{0.5cm}
+    {\large Arquitectura REST & Patrón Facade\par}
+    
+    \vfill
+    {\large \textbf{Presenta:}} \\
+    {\large Emma Hernández Mendoza \par}
+    \vspace{0.8cm}
+    {\large \textbf{Catedrático:}} \\
+    {\large M.C. Adolfo Centeno \par}
+    
+    \vfill
+    {\large Orizaba, Veracruz --- Mayo 2026 \par}
+\end{titlepage}
+
+\newpage
+\tableofcontents
+\newpage
+
+\section{Resumen Ejecutivo}
+Este proyecto presenta una solución móvil y web para la gestión de contenidos de \textbf{T1 Esports}. La arquitectura se basa en un backend con \textbf{Spring Boot}, persistencia en la nube con \textbf{Aiven (PostgreSQL)} y despliegue mediante contenedores \textbf{Docker} en \textbf{Render}.
+
+\section{Diseño de Software y Patrones}
+\subsection{Justificación del Patrón Facade}
+Se implementó el patrón \textbf{Facade} para centralizar la lógica de negocio. Esto permite que los controladores no interactúen directamente con los repositorios, cumpliendo con el principio de responsabilidad única.
+
+\begin{center}
+\begin{tikzpicture}[node distance=1.5cm, font=\footnotesize]
+    \node[draw, fill=t1red!10, minimum width=3cm] (controller) {Controladores (REST)};
+    \node[draw, fill=gray!20, below=of controller, minimum width=4cm] (facade) {\textbf{T1PostFacade}};
+    \node[draw, below left=of facade] (r1) {T1PostRepository};
+    \node[draw, below=of facade] (r2) {ComentarioRepository};
+    \node[draw, below right=of facade] (r3) {ReaccionRepository};
+    
+    \draw[-Stealth, thick] (controller) -- (facade);
+    \draw[-Stealth, dashed] (facade) -- (r1);
+    \draw[-Stealth, dashed] (facade) -- (r2);
+    \draw[-Stealth, dashed] (facade) -- (r3);
+\end{tikzpicture}
+\end{center}
+
+\section{Implementación Técnica}
+\subsection{Inyección de Dependencias por Constructor}
+A diferencia de la inyección por campo, se utilizó la inyección por constructor para asegurar que la \texttt{T1PostFacade} sea inmutable y fácil de testear.
+
+\begin{lstlisting}[language=Java]
+@Service
+public class T1PostFacade {
+    private final T1PostRepository postRepo;
+    private final UserRepository userRepo;
+
+    public T1PostFacade(T1PostRepository postRepo, UserRepository userRepo) {
+        this.postRepo = postRepo;
+        this.userRepo = userRepo;
+    }
+}
+\end{lstlisting}
+
+\subsection{Servicio de Interfaz Web}
+Se configuró un \texttt{WebController} para servir el build de Flutter Web desde la misma instancia del backend, optimizando costos de despliegue en Render.
+
+\section{Conclusión}
+La integración de tecnologías de nube (Aiven/Render) junto con patrones de diseño estructurales permitió crear una aplicación escalable y profesional, cumpliendo con los estándares de la Ingeniería de Software moderna.
+
+\end{document}

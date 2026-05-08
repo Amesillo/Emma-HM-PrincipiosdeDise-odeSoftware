@@ -1,6 +1,7 @@
 package com.postgres.android_proyect.controllers;
 
-import com.postgres.android_proyect.facade.T1PostFacade;
+// CORRECCIÓN: La 'F' de Facade debe ser mayúscula y el import debe ser completo
+import com.postgres.android_proyect.Facade.T1PostFacade;
 import com.postgres.android_proyect.models.Comentario;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -15,6 +16,7 @@ public class ComentarioController {
 
     private final T1PostFacade t1PostFacade;
 
+    // Inyección por constructor (Excelente práctica de Clean Code para tu reporte)
     public ComentarioController(T1PostFacade t1PostFacade) {
         this.t1PostFacade = t1PostFacade;
     }

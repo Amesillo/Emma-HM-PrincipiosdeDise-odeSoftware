@@ -1,65 +1,41 @@
 package com.postgres.android_proyect.controllers;
 
-import java.util.List;
-import java.util.Optional;
-
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.ResponseEntity;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.bind.annotation.*;
-
+import com.postgres.android_proyect.Facade.T1PostFacade;
 import com.postgres.android_proyect.models.T1Post;
 import com.postgres.android_proyect.models.CreateT1PostRequest;
-import com.postgres.android_proyect.models.User;
-import com.postgres.android_proyect.repository.T1PostRepository;
-import com.postgres.android_proyect.repository.UserRepository;
-
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
 import jakarta.validation.Valid;
+import java.util.List;
+import java.util.Map;
 
-@CrossOrigin(origins = "*", maxAge = 3600)
+@CrossOrigin(origins = "*")
 @RestController
 @RequestMapping("/api/t1-posts")
 public class T1PostController {
 
-    @Autowired
-    private T1PostRepository t1PostRepository;
+    private final T1PostFacade t1PostFacade;
 
-    @Autowired
-    private UserRepository userRepository;
+    public T1PostController(T1PostFacade t1PostFacade) {
+        this.t1PostFacade = t1PostFacade;
+    }
 
     @GetMapping
-    public List<T1Post> getAll(@RequestParam Long userId) {
-        return t1PostRepository.findByUserId(userId);
+    public ResponseEntity<List<T1Post>> getAll(@RequestParam Long userId) {
+        return ResponseEntity.ok(t1PostFacade.obtenerPostsPorUsuario(userId));
     }
 
     @PostMapping
-    @Transactional
-    public ResponseEntity<?> create(
-            @RequestParam Long userId,
-            @Valid @RequestBody CreateT1PostRequest request) {
-
-        Optional<User> user = userRepository.findById(userId);
-        if (user.isEmpty()) {
-            return ResponseEntity.badRequest().body("Usuario no encontrado");
+    public ResponseEntity<?> create(@RequestParam Long userId, @Valid @RequestBody CreateT1PostRequest request) {
+        try {
+            return ResponseEntity.ok(t1PostFacade.crearPost(userId, request));
+        } catch (RuntimeException e) {
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }
-
-        T1Post post = new T1Post(
-            request.getNombre(),
-            request.getFecha(),
-            request.getDescripcion(),
-            request.getCaracteristicas(),
-            request.getUrlPhoto()
-        );
-        post.setUser(user.get());
-        return ResponseEntity.ok(t1PostRepository.save(post));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
-        if (!t1PostRepository.existsById(id)) {
-            return ResponseEntity.notFound().build();
-        }
-        t1PostRepository.deleteById(id);
-        return ResponseEntity.noContent().build();
+        return t1PostFacade.eliminarPost(id) ? ResponseEntity.noContent().build() : ResponseEntity.notFound().build();
     }
 }
